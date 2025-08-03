@@ -121,19 +121,14 @@ export const updateSpeechVersion = async (speechId: string, versionId: string, u
 
     if (speechSnapshot.exists()) {
         const speechData = speechSnapshot.data();
-        // The `versions` array from Firestore needs to be treated as a plain array.
-        // We find the index of the version we want to update.
         const versionIndex = speechData.versions.findIndex((v: any) => v.id === versionId);
 
         if (versionIndex > -1) {
-            // Create a new array with the updated version.
             const newVersionsArray = [...speechData.versions];
             newVersionsArray[versionIndex] = {
                 ...newVersionsArray[versionIndex],
                 ...updates,
             };
-
-            // Update the document with the new versions array.
             await updateDoc(speechRef, { versions: newVersionsArray });
         } else {
             throw new Error(`Version with ID ${versionId} not found in speech ${speechId}`);
@@ -149,25 +144,23 @@ export const deleteSpeechVersion = async (speechId: string, versionId: string) =
     const speechSnapshot = await getDoc(speechRef);
 
     if (speechSnapshot.exists()) {
-        const speech = speechSnapshot.data() as Speech;
-        const versionToDelete = speech.versions.find(v => v.id === versionId);
-        
+        // Find the exact version object from the raw document data, which includes the original Timestamp.
+        const versionToDelete = speechSnapshot.data().versions.find((v: any) => v.id === versionId);
+
         if (versionToDelete) {
-             // Firestore needs the exact object to remove, including the original Timestamp if it exists
-             // So we fetch the original version object and use it for removal
-            const originalVersion = speechSnapshot.data().versions.find((v:any) => v.id === versionId);
+            await updateDoc(speechRef, {
+                versions: arrayRemove(versionToDelete)
+            });
 
-            if (originalVersion) {
-                await updateDoc(speechRef, {
-                    versions: arrayRemove(originalVersion)
-                });
-
-                // If no versions left, delete the entire speech document
-                const updatedSpeech = await getDoc(speechRef);
-                if (updatedSpeech.exists() && updatedSpeech.data().versions.length === 0) {
-                    await deleteDoc(speechRef);
-                }
+            // After removal, check if the versions array is now empty.
+            const updatedSpeechDoc = await getDoc(speechRef);
+            if (updatedSpeechDoc.exists() && updatedSpeechDoc.data().versions.length === 0) {
+                await deleteDoc(speechRef);
             }
+        } else {
+             throw new Error(`Version with ID ${versionId} not found in speech ${speechId} to delete.`);
         }
+    } else {
+        throw new Error(`Speech with ID ${speechId} not found.`);
     }
 };
