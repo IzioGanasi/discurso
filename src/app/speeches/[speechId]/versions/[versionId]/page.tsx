@@ -8,12 +8,14 @@ import { AppHeader } from '@/components/AppHeader';
 import { SpeechEditor } from '@/components/SpeechEditor';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Loader2 } from 'lucide-react';
-import { getSpeechById } from '@/lib/mock-data';
-import type { Speech } from '@/lib/mock-data';
+import { getSpeechById } from '@/lib/firebase-data';
+import type { Speech } from '@/lib/firebase-data';
+import { useToast } from '@/hooks/use-toast';
 
 export default function EditVersionPage() {
   const params = useParams();
   const router = useRouter();
+  const { toast } = useToast();
 
   const speechId = params.speechId as string;
   const versionId = params.versionId as string;
@@ -23,15 +25,26 @@ export default function EditVersionPage() {
 
   useEffect(() => {
     if (speechId) {
-      const data = getSpeechById(speechId);
-      if (data) {
-        setSpeech(data);
-      } else {
-        router.push('/');
+      const fetchSpeech = async () => {
+        setIsLoading(true);
+        const data = await getSpeechById(speechId);
+        if (data) {
+          const versionExists = data.versions.some(v => v.id === versionId);
+          if (versionExists) {
+            setSpeech(data);
+          } else {
+             toast({ variant: 'destructive', title: "Versão não encontrada"});
+             router.push(`/speeches/${speechId}`);
+          }
+        } else {
+          toast({ variant: 'destructive', title: "Discurso não encontrado"});
+          router.push('/');
+        }
+        setIsLoading(false);
       }
-      setIsLoading(false);
+      fetchSpeech();
     }
-  }, [speechId, router]);
+  }, [speechId, versionId, router, toast]);
 
   const version = speech?.versions.find(v => v.id === versionId);
 

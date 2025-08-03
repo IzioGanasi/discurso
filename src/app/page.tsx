@@ -4,36 +4,34 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { SpeechCard } from '@/components/SpeechCard';
-import type { Speech } from '@/lib/mock-data';
-import { getAllSpeeches } from '@/lib/mock-data';
-import { FilePlus } from 'lucide-react';
+import type { Speech } from '@/lib/firebase-data';
+import { getAllSpeeches } from '@/lib/firebase-data';
+import { FilePlus, Loader2 } from 'lucide-react';
 import { AppHeader } from '@/components/AppHeader';
 
 export default function Home() {
   const [speeches, setSpeeches] = useState<Speech[]>([]);
-  const [isMounted, setIsMounted] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // Simulate fetching data and avoid hydration mismatch
-    const storedSpeeches = localStorage.getItem('eloquence-ai-speeches');
-    if (storedSpeeches) {
-      setSpeeches(JSON.parse(storedSpeeches));
-    } else {
-      setSpeeches(getAllSpeeches());
-    }
-    setIsMounted(true);
+    const fetchSpeeches = async () => {
+      try {
+        const speechesData = await getAllSpeeches();
+        setSpeeches(speechesData);
+      } catch (error) {
+        console.error("Failed to fetch speeches:", error);
+        // Optionally, show a toast notification
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchSpeeches();
   }, []);
 
-  useEffect(() => {
-    if (isMounted) {
-      localStorage.setItem('eloquence-ai-speeches', JSON.stringify(speeches));
-    }
-  }, [speeches, isMounted]);
-
-  if (!isMounted) {
+  if (isLoading) {
     return (
       <div className="flex h-screen w-full items-center justify-center">
-        <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
+        <Loader2 className="h-10 w-10 animate-spin text-primary" />
       </div>
     );
   }

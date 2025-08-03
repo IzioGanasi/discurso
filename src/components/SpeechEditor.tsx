@@ -3,8 +3,8 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { refineSpeechDraft } from '@/ai/flows/refine-speech-draft';
-import type { Speech, SpeechVersion } from '@/lib/mock-data';
-import { getSpeechById, updateSpeechVersion, deleteSpeechVersion } from '@/lib/mock-data';
+import type { Speech, SpeechVersion } from '@/lib/firebase-data';
+import { getSpeechById, updateSpeechVersion, deleteSpeechVersion } from '@/lib/firebase-data';
 import { useToast } from '@/hooks/use-toast';
 
 import { Button } from '@/components/ui/button';
@@ -39,23 +39,25 @@ export function SpeechEditor({ speechId, versionId }: SpeechEditorProps) {
   const [guidance, setGuidance] = useState('');
   const [isRefining, setIsRefining] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
-    const speechData = getSpeechById(speechId);
-    if (speechData) {
-      const versionData = speechData.versions.find((v) => v.id === versionId);
-      if (versionData) {
-        setSpeech(speechData);
-        setVersion(versionData);
-        setDraft(versionData.draft);
+    const fetchSpeechData = async () => {
+      const speechData = await getSpeechById(speechId);
+      if (speechData) {
+        const versionData = speechData.versions.find((v) => v.id === versionId);
+        if (versionData) {
+          setSpeech(speechData);
+          setVersion(versionData);
+          setDraft(versionData.draft);
+        } else {
+          router.push(`/speeches/${speechId}`);
+        }
       } else {
-        // Handle version not found
-        router.push(`/speeches/${speechId}`);
+        router.push('/');
       }
-    } else {
-      // Handle speech not found
-      router.push('/');
-    }
+    };
+    fetchSpeechData();
   }, [speechId, versionId, router]);
 
   const handleRefine = async () => {
@@ -73,7 +75,7 @@ export function SpeechEditor({ speechId, versionId }: SpeechEditorProps) {
         const result = await refineSpeechDraft({
             speechDraft: draft,
             guidance: guidance,
-            pdfDataUri: version.pdfDataUri, // Using stored base64 string
+            pdfDataUri: version.pdfDataUri,
         });
         setDraft(result.refinedSpeechDraft);
         toast({
@@ -92,30 +94,50 @@ export function SpeechEditor({ speechId, versionId }: SpeechEditorProps) {
     }
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     setIsSaving(true);
-    updateSpeechVersion(speechId, versionId, { draft });
-    setTimeout(() => {
-        toast({
-            title: 'Salvo com sucesso!',
-            description: 'Suas alterações foram salvas.',
+    try {
+      await updateSpeechVersion(speechId, versionId, { draft });
+      toast({
+          title: 'Salvo com sucesso!',
+          description: 'Suas alterações foram salvas no banco de dados.',
+      });
+    } catch (error) {
+      console.error('Save error:', error);
+       toast({
+            variant: 'destructive',
+            title: 'Erro ao salvar',
+            description: 'Não foi possível salvar as alterações.',
         });
+    } finally {
         setIsSaving(false);
-    }, 500);
+    }
   };
   
-  const handleDelete = () => {
-    deleteSpeechVersion(speechId, versionId);
-    toast({
-      title: "Versão excluída",
-      description: "Esta versão do discurso foi removida.",
-    });
-    router.push(`/speeches/${speechId}`);
+  const handleDelete = async () => {
+    setIsDeleting(true);
+    try {
+        await deleteSpeechVersion(speechId, versionId);
+        toast({
+          title: "Versão excluída",
+          description: "Esta versão do discurso foi removida.",
+        });
+        router.push(`/speeches/${speechId}`);
+        router.refresh(); // Refresh the page to show the speech is gone if it was the last version
+    } catch (error) {
+        console.error('Delete error:', error);
+        toast({
+            variant: 'destructive',
+            title: 'Erro ao excluir',
+            description: 'Não foi possível excluir a versão.',
+        });
+        setIsDeleting(false);
+    }
   };
 
   if (!speech || !version) {
     return (
-      <div className="flex h-screen w-full items-center justify-center">
+      <div className="flex items-center justify-center py-10">
         <Loader2 className="h-10 w-10 animate-spin text-primary" />
       </div>
     );
@@ -150,7 +172,7 @@ export function SpeechEditor({ speechId, versionId }: SpeechEditorProps) {
                             className="resize-none h-32"
                         />
                     </div>
-                    <Button onClick={handleRefine} disabled={isRefining} className="w-full">
+                    <Button onClick={handleRefine} disabled={isRefining || isSaving || isDeleting} className="w-full">
                         {isRefining ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
                         Refinar Rascunho
                     </Button>
@@ -162,21 +184,22 @@ export function SpeechEditor({ speechId, versionId }: SpeechEditorProps) {
                     <CardTitle className="font-headline">Ações</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-2">
-                     <Button onClick={handleSave} disabled={isSaving} className="w-full">
+                     <Button onClick={handleSave} disabled={isRefining || isSaving || isDeleting} className="w-full">
                         {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
                         Salvar Alterações
                     </Button>
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
-                        <Button variant="destructive" className="w-full">
-                           <Trash2 className="mr-2 h-4 w-4" /> Excluir Versão
+                        <Button variant="destructive" className="w-full" disabled={isRefining || isSaving || isDeleting}>
+                           {isDeleting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Trash2 className="mr-2 h-4 w-4" />}
+                           Excluir Versão
                         </Button>
                       </AlertDialogTrigger>
                       <AlertDialogContent>
                         <AlertDialogHeader>
                           <AlertDialogTitle>Você tem certeza?</AlertDialogTitle>
                           <AlertDialogDescription>
-                            Esta ação não pode ser desfeita. Isso excluirá permanentemente esta versão do discurso.
+                            Esta ação não pode ser desfeita. Isso excluirá permanentemente esta versão do discurso. Se for a última versão, o discurso inteiro será removido.
                           </AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter>

@@ -7,8 +7,8 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { VersionCard } from '@/components/VersionCard';
 import { AppHeader } from '@/components/AppHeader';
-import type { Speech } from '@/lib/mock-data';
-import { getSpeechById } from '@/lib/mock-data';
+import type { Speech } from '@/lib/firebase-data';
+import { getSpeechById } from '@/lib/firebase-data';
 import { ArrowLeft, FilePlus, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
@@ -23,15 +23,20 @@ export default function SpeechVersionsPage() {
 
   useEffect(() => {
     if (speechId) {
-      const data = getSpeechById(speechId);
-      if (data) {
-        setSpeech(data);
-      } else {
-        router.push('/');
+      const fetchSpeech = async () => {
+        setIsLoading(true);
+        const data = await getSpeechById(speechId);
+        if (data) {
+          setSpeech(data);
+        } else {
+          toast({ variant: 'destructive', title: "Discurso não encontrado" });
+          router.push('/');
+        }
+        setIsLoading(false);
       }
-      setIsLoading(false);
+      fetchSpeech();
     }
-  }, [speechId, router]);
+  }, [speechId, router, toast]);
   
   const handleNewVersion = () => {
     toast({
@@ -92,7 +97,7 @@ export default function SpeechVersionsPage() {
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {speech.versions
                 .slice() // Create a shallow copy to avoid mutating original data
-                .sort((a, b) => b.versionNumber - a.versionNumber)
+                .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
                 .map((version) => (
                     <VersionCard key={version.id} speechId={speech.id} version={version} />
              ))}

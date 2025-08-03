@@ -15,11 +15,11 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { FileUp, Loader2, Sparkles, Save } from 'lucide-react';
-import { addSpeech } from '@/lib/mock-data';
+import { addSpeech } from '@/lib/firebase-data';
 
 const formSchema = z.object({
   theme: z.string().min(5, { message: 'O tema deve ter pelo menos 5 caracteres.' }),
-  pdf: z.any().refine((file) => file, 'O arquivo PDF é obrigatório.'),
+  pdf: z.any().refine((files) => files?.length > 0, 'O arquivo PDF é obrigatório.'),
   additionalInstructions: z.string().optional(),
 });
 
@@ -35,7 +35,8 @@ const fileToBase64 = (file: File): Promise<string> => {
 export function NewSpeechForm() {
   const router = useRouter();
   const { toast } = useToast();
-  const [isLoading, setIsLoading] = useState(false);
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   const [generatedDraft, setGeneratedDraft] = useState('');
   const [pdfDataUri, setPdfDataUri] = useState('');
   const [fileName, setFileName] = useState('');
@@ -57,9 +58,12 @@ export function NewSpeechForm() {
           title: 'Arquivo inválido',
           description: 'Por favor, selecione um arquivo PDF.',
         });
+        form.resetField('pdf');
+        setFileName('');
+        setPdfDataUri('');
         return;
       }
-      form.setValue('pdf', file);
+      form.setValue('pdf', event.target.files);
       setFileName(file.name);
       const dataUri = await fileToBase64(file);
       setPdfDataUri(dataUri);
@@ -67,7 +71,7 @@ export function NewSpeechForm() {
   };
 
   const onGenerate = async (values: z.infer<typeof formSchema>) => {
-    setIsLoading(true);
+    setIsGenerating(true);
     setGeneratedDraft('');
 
     try {
@@ -89,26 +93,47 @@ export function NewSpeechForm() {
         description: 'Não foi possível se comunicar com a IA. Tente novamente.',
       });
     } finally {
-      setIsLoading(false);
+      setIsGenerating(false);
     }
   };
   
-  const onSave = () => {
+  const onSave = async () => {
+    setIsSaving(true);
     const theme = form.getValues('theme');
-    if (!theme || !generatedDraft) return;
+    if (!theme || !generatedDraft || !pdfDataUri) {
+        toast({
+            variant: 'destructive',
+            title: 'Faltam dados para salvar',
+            description: 'Tema, rascunho e PDF são necessários.',
+        });
+        setIsSaving(false);
+        return;
+    }
 
-    const newSpeechId = addSpeech({
-        theme,
-        initialDraft: generatedDraft,
-        pdfDataUri
-    });
+    try {
+        const newSpeechId = await addSpeech({
+            theme,
+            initialDraft: generatedDraft,
+            pdfDataUri
+        });
 
-    toast({
-        title: 'Discurso Salvo!',
-        description: 'Seu novo discurso foi salvo com sucesso.',
-    });
-    router.push(`/speeches/${newSpeechId}`);
+        toast({
+            title: 'Discurso Salvo!',
+            description: 'Seu novo discurso foi salvo com sucesso.',
+        });
+        router.push(`/speeches/${newSpeechId}`);
+    } catch (error) {
+        console.error("Error saving speech:", error);
+        toast({
+            variant: 'destructive',
+            title: 'Erro ao salvar',
+            description: 'Não foi possível salvar o discurso no banco de dados.',
+        });
+        setIsSaving(false);
+    }
   };
+  
+  const isLoading = isGenerating || isSaving;
 
   return (
     <Card className="w-full max-w-3xl mx-auto">
@@ -143,13 +168,15 @@ export function NewSpeechForm() {
                   <FormLabel>Esboço em PDF</FormLabel>
                   <FormControl>
                     <div className="relative">
-                      <Button type="button" variant="outline" asChild>
-                         <label htmlFor="pdf-upload" className="cursor-pointer">
-                          <FileUp className="mr-2 h-4 w-4" />
-                          Carregar PDF
-                        </label>
-                      </Button>
-                      <input id="pdf-upload" type="file" accept=".pdf" className="hidden" onChange={handleFileChange} />
+                       <Input id="pdf-upload" type="file" accept=".pdf" className="hidden" onChange={handleFileChange} />
+                       <label htmlFor="pdf-upload" className="cursor-pointer">
+                         <Button type="button" variant="outline" asChild>
+                           <span>
+                             <FileUp className="mr-2 h-4 w-4" />
+                             Carregar PDF
+                           </span>
+                         </Button>
+                       </label>
                       {fileName && <span className="ml-4 text-sm text-muted-foreground">{fileName}</span>}
                     </div>
                   </FormControl>
@@ -176,7 +203,7 @@ export function NewSpeechForm() {
               )}
             />
 
-            {isLoading && (
+            {isGenerating && (
               <div className="flex flex-col items-center justify-center rounded-md border border-dashed p-8 text-center">
                   <Loader2 className="h-12 w-12 animate-spin text-primary" />
                   <p className="mt-4 font-semibold text-foreground">A IA está preparando seu discurso...</p>
@@ -184,7 +211,7 @@ export function NewSpeechForm() {
               </div>
             )}
             
-            {generatedDraft && !isLoading && (
+            {generatedDraft && !isGenerating && (
                  <div className="space-y-2">
                     <Label className="text-lg font-semibold font-headline">Rascunho Gerado</Label>
                     <Textarea 
@@ -199,17 +226,17 @@ export function NewSpeechForm() {
           <CardFooter className="flex justify-end gap-2">
             {!generatedDraft ? (
                  <Button type="submit" disabled={isLoading}>
-                    {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
+                    {isGenerating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
                     Gerar Rascunho
                 </Button>
             ) : (
                 <>
                 <Button type="submit" variant="outline" disabled={isLoading}>
-                    {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
+                    {isGenerating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
                     Gerar Novamente
                 </Button>
                 <Button type="button" onClick={onSave} disabled={isLoading}>
-                    <Save className="mr-2 h-4 w-4" />
+                    {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
                     Salvar Discurso
                 </Button>
                 </>

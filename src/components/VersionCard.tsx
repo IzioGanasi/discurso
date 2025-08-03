@@ -3,9 +3,9 @@
 import Link from 'next/link';
 import { Card, CardHeader, CardTitle, CardContent, CardFooter, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import type { SpeechVersion } from '@/lib/mock-data';
+import type { SpeechVersion } from '@/lib/firebase-data';
 import { ArrowRight, Calendar } from 'lucide-react';
-import { format } from 'date-fns';
+import { format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
 interface VersionCardProps {
@@ -14,7 +14,7 @@ interface VersionCardProps {
 }
 
 export function VersionCard({ speechId, version }: VersionCardProps) {
-  const formattedDate = format(new Date(version.createdAt), "dd 'de' MMMM 'de' yyyy", { locale: ptBR });
+  const formattedDate = format(parseISO(version.createdAt), "dd 'de' MMMM 'de' yyyy, HH:mm", { locale: ptBR });
   return (
     <Card className="flex flex-col overflow-hidden transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
       <CardHeader>
