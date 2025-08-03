@@ -73,7 +73,7 @@ export function SpeechEditor({ speechId, versionId }: SpeechEditorProps) {
         const result = await refineSpeechDraft({
             speechDraft: draft,
             guidance: guidance,
-            pdfOutline: version.pdfDataUri, // Using stored base64 string
+            pdfDataUri: version.pdfDataUri, // Using stored base64 string
         });
         setDraft(result.refinedSpeechDraft);
         toast({

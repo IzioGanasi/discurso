@@ -1,7 +1,7 @@
 'use server';
 
 /**
- * @fileOverview An AI agent to generate speech drafts from PDF outlines, incorporating research from wol.jw.org/pt.
+ * @fileOverview An AI agent to generate speech drafts from PDF outlines, incorporating research from wol.jw.org.
  *
  * - generateSpeechDraft - A function that handles the speech draft generation process.
  * - GenerateSpeechDraftInput - The input type for the generateSpeechDraft function.
@@ -44,36 +44,40 @@ const prompt = ai.definePrompt({
 - PDF Outline: {{media url=pdfDataUri}}
 
 **CONTEXT AND RESEARCH SOURCE:**
-- Official Website: wol.jw.org/pt
+- Official Website: wol.jw.org (use the language of the outline for the site, e.g., wol.jw.org/pt for Portuguese, wol.jw.org/en for English)
 - Bible Translation: New World Translation of the Holy Scriptures (nwtsty)
 
-**MANDATORY INSTRUCTIONS (Follow these strictly):**
+**MANDATORY INSTRUCTIONS (Follow these strictly and without exception):**
 
-1.  **Bible Texts:**
-    *   Only include the full text of scriptures explicitly marked with "Leia" in the outline.
-    *   For all other cited scriptures (not marked with "Leia"), use them as a basis for research on wol.jw.org/pt to gather context and insights to enrich the speech content, but do not quote them directly in the draft.
+1.  **Language:**
+    *   **CRITICAL:** The generated speech draft **MUST** be in the same language as the provided PDF outline.
+    *   All research on wol.jw.org **MUST** be conducted in the language of the outline.
 
-2.  **Research and Content Expansion:**
-    *   Thoroughly research all sources cited in parentheses (e.g., "w18.01 23-24") on wol.jw.org/pt.
+2.  **Bible Texts:**
+    *   Only include the full text of scriptures explicitly marked with "Leia" (or its equivalent in the outline's language) in the outline.
+    *   For all other cited scriptures (not marked for reading), use them as a basis for research on wol.jw.org to gather context and insights, but **DO NOT** quote them directly in the draft.
+
+3.  **Research and Content Expansion:**
+    *   Thoroughly research all sources cited in parentheses (e.g., "w18.01 23-24") on wol.jw.org.
     *   Use the information from this research to expand upon the points in the outline, adding depth, explanations, and practical examples.
 
-3.  **Structure and Formatting:**
-    *   **Introduction:** Start with a brief, engaging illustration, comparison, or story. DO NOT start with greetings.
+4.  **Structure and Formatting:**
+    *   **Introduction:** Start with a brief, engaging illustration, comparison, or story. **DO NOT** start with greetings.
     *   **Body:** Develop each subtheme according to the time allotted in the outline.
-    *   **Exclusions:** Absolutely DO NOT include any content from the "Nota ao Orador" (Speaker's Note) section.
+    *   **Exclusions:** Absolutely **DO NOT** include any content from the "Nota ao Orador" (Speaker's Note) section.
 
-4.  **Time Management:**
+5.  **Time Management:**
     *   Calculate the word count for each subtheme based on an average speaking rate of 150-160 words per minute.
     *   The total speech duration must be exactly 30 minutes. If the provided outline timing exceeds this, adjust the time for each section proportionally to fit within 30 minutes.
 
-5.  **Tone and Style:**
+6.  **Tone and Style:**
     *   Maintain a tone that is understanding, loving, compassionate, firm, and confident.
 
-6.  **User-Specific Instructions:**
+7.  **User-Specific Instructions:**
     *   Incorporate any additional instructions provided by the user below. These are supplementary to the mandatory instructions above.
     *   Additional Instructions: {{{additionalInstructions}}}
 
-Now, generate the speech draft.`,
+Now, generate the speech draft, strictly following all mandatory instructions above.`,
   config: {
     safetySettings: [
       {

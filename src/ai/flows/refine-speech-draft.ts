@@ -14,7 +14,11 @@ import {z} from 'genkit';
 const RefineSpeechDraftInputSchema = z.object({
   speechDraft: z.string().describe('The current speech draft to be refined.'),
   guidance: z.string().describe('Additional guidance for refining the speech draft.'),
-  pdfOutline: z.string().describe('The original PDF outline used to generate the speech draft.'),
+  pdfDataUri: z
+    .string()
+    .describe(
+      "The original PDF speech outline, as a data URI that must include a MIME type and use Base64 encoding."
+    ),
 });
 export type RefineSpeechDraftInput = z.infer<typeof RefineSpeechDraftInputSchema>;
 
@@ -31,18 +35,24 @@ const refineSpeechDraftPrompt = ai.definePrompt({
   name: 'refineSpeechDraftPrompt',
   input: {schema: RefineSpeechDraftInputSchema},
   output: {schema: RefineSpeechDraftOutputSchema},
-  prompt: `You are an AI assistant that refines speech drafts based on user guidance.
+  prompt: `You are an AI assistant that refines speech drafts for Jehovah's Witnesses, based on user guidance, while adhering to the original outline's constraints.
 
-  Original PDF Outline:
-  {{pdfOutline}}
+**Original PDF Outline:**
+{{media url=pdfDataUri}}
 
-  Current Speech Draft:
-  {{speechDraft}}
+**Current Speech Draft:**
+{{{speechDraft}}}
 
-  Guidance:
-  {{guidance}}
+**User Guidance for Refinement:**
+{{{guidance}}}
 
-  Refine the speech draft based on the provided guidance. Consider the original PDF outline while refining the speech draft.
+**REFINEMENT INSTRUCTIONS:**
+
+1.  **Apply Guidance:** Carefully apply the user's guidance to the "Current Speech Draft".
+2.  **Maintain Language:** The refined draft **MUST** remain in the same language as the original speech draft.
+3.  **Adhere to Original Outline:** While refining, continue to respect all the implicit and explicit rules from the original PDF outline (e.g., read only the specified scriptures, follow the theme, maintain the correct tone).
+
+Now, generate the refined speech draft.
 `,
 });
 
