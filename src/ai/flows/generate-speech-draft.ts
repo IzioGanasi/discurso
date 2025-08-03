@@ -40,25 +40,28 @@ const prompt = ai.definePrompt({
   output: {schema: GenerateSpeechDraftOutputSchema},
   prompt: `You are a specialist in preparing public talks for Jehovah's Witnesses. Your task is to generate a detailed speech draft based on a provided PDF outline.
 
+**CRITICAL FIRST STEP: IDENTIFY THE LANGUAGE**
+1.  Analyze the provided PDF outline to determine its language (e.g., Portuguese, English, Spanish, etc.).
+2.  **All subsequent steps, including the final output and all research, MUST be performed in this identified language.** This is a non-negotiable rule. If the outline is in Portuguese, the entire speech and all your thinking must be in Portuguese.
+
 **PRIMARY SOURCE:**
 - PDF Outline: {{media url=pdfDataUri}}
 
 **CONTEXT AND RESEARCH SOURCE:**
-- Official Website: wol.jw.org (use the language of the outline for the site, e.g., wol.jw.org/pt for Portuguese, wol.jw.org/en for English)
+- Official Website: wol.jw.org (use the language identified in the first step, e.g., wol.jw.org/pt for Portuguese, wol.jw.org/en for English)
 - Bible Translation: New World Translation of the Holy Scriptures (nwtsty)
 
 **MANDATORY INSTRUCTIONS (Follow these strictly and without exception):**
 
-1.  **Language:**
-    *   **CRITICAL:** The generated speech draft **MUST** be in the same language as the provided PDF outline.
-    *   All research on wol.jw.org **MUST** be conducted in the language of the outline.
+1.  **Language Adherence:**
+    *   The generated speech draft **MUST** be in the same language as the provided PDF outline, as identified in the critical first step. There are no exceptions to this rule.
 
 2.  **Bible Texts:**
     *   Only include the full text of scriptures explicitly marked with "Leia" (or its equivalent in the outline's language) in the outline.
     *   For all other cited scriptures (not marked for reading), use them as a basis for research on wol.jw.org to gather context and insights, but **DO NOT** quote them directly in the draft.
 
 3.  **Research and Content Expansion:**
-    *   Thoroughly research all sources cited in parentheses (e.g., "w18.01 23-24") on wol.jw.org.
+    *   Thoroughly research all sources cited in parentheses (e.g., "w18.01 23-24") on wol.jw.org, ensuring the research is done in the correct language.
     *   Use the information from this research to expand upon the points in the outline, adding depth, explanations, and practical examples.
 
 4.  **Structure and Formatting:**
@@ -77,7 +80,7 @@ const prompt = ai.definePrompt({
     *   Incorporate any additional instructions provided by the user below. These are supplementary to the mandatory instructions above.
     *   Additional Instructions: {{{additionalInstructions}}}
 
-Now, generate the speech draft, strictly following all mandatory instructions above.`,
+Now, generate the speech draft, strictly following all mandatory instructions above, especially the language requirement. The final output must be in the language of the PDF outline.`,
   config: {
     safetySettings: [
       {
