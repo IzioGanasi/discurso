@@ -120,20 +120,26 @@ export const updateSpeechVersion = async (speechId: string, versionId: string, u
     const speechSnapshot = await getDoc(speechRef);
 
     if (speechSnapshot.exists()) {
-        const speech = speechSnapshot.data();
-        const originalVersion = speech.versions.find((v: any) => v.id === versionId);
+        const speechData = speechSnapshot.data();
+        // The `versions` array from Firestore needs to be treated as a plain array.
+        // We find the index of the version we want to update.
+        const versionIndex = speechData.versions.findIndex((v: any) => v.id === versionId);
 
-        if (originalVersion) {
-            const updatedVersion = {
-                ...originalVersion,
+        if (versionIndex > -1) {
+            // Create a new array with the updated version.
+            const newVersionsArray = [...speechData.versions];
+            newVersionsArray[versionIndex] = {
+                ...newVersionsArray[versionIndex],
                 ...updates,
             };
 
-            const batch = writeBatch(db);
-            batch.update(speechRef, { versions: arrayRemove(originalVersion) });
-            batch.update(speechRef, { versions: arrayUnion(updatedVersion) });
-            await batch.commit();
+            // Update the document with the new versions array.
+            await updateDoc(speechRef, { versions: newVersionsArray });
+        } else {
+            throw new Error(`Version with ID ${versionId} not found in speech ${speechId}`);
         }
+    } else {
+        throw new Error(`Speech with ID ${speechId} not found.`);
     }
 };
 
