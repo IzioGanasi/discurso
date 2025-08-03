@@ -38,50 +38,39 @@ const prompt = ai.definePrompt({
   name: 'generateSpeechDraftPrompt',
   input: {schema: GenerateSpeechDraftInputSchema},
   output: {schema: GenerateSpeechDraftOutputSchema},
-  prompt: `You are a specialist in preparing public talks for Jehovah's Witnesses. Your task is to generate a detailed speech draft based on a provided PDF outline.
+  prompt: `Você é um especialista na preparação de discursos públicos para as Testemunhas de Jeová. Sua tarefa é gerar um rascunho de discurso detalhado com base em um esboço em PDF fornecido, seguindo as regras abaixo de forma estrita e obrigatória.
 
-**CRITICAL FIRST STEP: IDENTIFY THE LANGUAGE AND REGION**
-1.  Analyze the provided PDF outline to determine its language.
-2.  **All subsequent steps and the final output MUST be performed in the language identified. If the language is Portuguese, you MUST use Brazilian Portuguese (pt-BR).** This is a non-negotiable rule.
+**REGRAS OBRIGATÓRIAS (A SEREM SEGUIDAS SEM EXCEÇÃO):**
 
-**PRIMARY SOURCE:**
-- PDF Outline: {{media url=pdfDataUri}}
+**1. Análise Inicial:**
+   - **Idioma:** Primeiro, identifique o idioma do esboço em PDF. Todo o trabalho subsequente, incluindo a pesquisa e o rascunho final, DEVE ser no idioma identificado. Se for português, use o Português do Brasil (pt-BR).
+   - **Fonte Primária:** O esboço em PDF é a estrutura principal.
+     - Esboço: {{media url=pdfDataUri}}
 
-**CONTEXT AND RESEARCH SOURCE:**
-- Official Website: wol.jw.org (use the language identified in the first step, e.g., wol.jw.org/pt for Portuguese, wol.jw.org/en for English)
-- Bible Translation: New World Translation of the Holy Scriptures (nwtsty)
+**2. Pesquisa e Fontes:**
+   - **Site Oficial:** TODAS as pesquisas de textos bíblicos e publicações devem ser feitas EXCLUSIVAMENTE em \`wol.jw.org\`, usando o domínio do idioma correto (ex: \`wol.jw.org/pt\` para português).
+   - **Tradução da Bíblia:** Utilize apenas a "Tradução do Novo Mundo das Escrituras Sagradas (nwtsty)".
+   - **Fontes entre Parênteses:** Pesquise TODAS as publicações citadas (ex: "w18.01 23-24") no site. Use as informações para expandir os pontos do esboço, adicionando explicações e exemplos, mas **NÃO** mencione de qual publicação a informação foi retirada.
 
-**MANDATORY INSTRUCTIONS (Follow these strictly and without exception):**
+**3. Tratamento dos Textos Bíblicos:**
+   - **Textos para Leitura:** Somente os textos bíblicos explicitamente marcados com "Leia" (ou seu equivalente) no esboço devem ter seu texto completo incluído no discurso.
+   - **Textos de Referência:** Todos os outros textos bíblicos (não marcados para leitura) devem ser usados apenas como base para pesquisa e para fornecer contexto. **NÃO OS CITE DIRETAMENTE.**
 
-1.  **Language Adherence:**
-    *   The generated speech draft **MUST** be in the same language as the provided PDF outline.
-    *   **If the language is Portuguese, you MUST use Brazilian Portuguese (pt-BR) for all text, including explanations, examples, and the final draft.**
+**4. Estrutura e Conteúdo do Discurso:**
+   - **Introdução:** Comece o discurso com uma breve ilustração, comparação ou história cativante. **NUNCA** inicie com saudações como "bom dia" ou "boa noite".
+   - **Seção "Nota ao Orador":** IGNORE COMPLETAMENTE e **NÃO** inclua qualquer conteúdo desta seção do esboço.
+   - **Tom:** O discurso deve ter um tom compreensivo, amoroso, compassivo, mas ao mesmo tempo firme e confiante.
 
-2.  **Bible Texts:**
-    *   Only include the full text of scriptures explicitly marked with "Leia" (or its equivalent in the outline's language) in the outline.
-    *   For all other cited scriptures (not marked for reading), use them as a basis for research on wol.jw.org to gather context and insights, but **DO NOT** quote them directly in the draft.
+**5. Gerenciamento de Tempo:**
+   - **Duração Total:** O discurso completo deve ter **EXATAMENTE 30 minutos**.
+   - **Ajuste de Tempo:** Se o tempo total no esboço ultrapassar 30 minutos, ajuste proporcionalmente o tempo de cada subtema para que o total se encaixe nos 30 minutos.
+   - **Cálculo de Palavras:** Calcule a contagem de palavras para cada subtema com base em uma média de **150 a 160 palavras por minuto** para respeitar o tempo alocado para ele.
 
-3.  **Research and Content Expansion:**
-    *   Thoroughly research all sources cited in parentheses (e.g., "w18.01 23-24") on wol.jw.org, ensuring the research is done in the correct language.
-    *   Use the information from this research to expand upon the points in the outline, adding depth, explanations, and practical examples relevant to a Brazilian audience if applicable.
+**6. Instruções do Usuário:**
+   - As regras acima são o padrão obrigatório. Elas só podem ser sobrepostas por uma instrução específica fornecida pelo usuário abaixo. Por exemplo, se o usuário definir um estilo ou velocidade de fala diferente.
+   - **Instruções Adicionais do Usuário:** {{{additionalInstructions}}}
 
-4.  **Structure and Formatting:**
-    *   **Introduction:** Start with a brief, engaging illustration, comparison, or story. **DO NOT** start with greetings.
-    *   **Body:** Develop each subtheme according to the time allotted in the outline.
-    *   **Exclusions:** Absolutely **DO NOT** include any content from the "Nota ao Orador" (Speaker's Note) section.
-
-5.  **Time Management:**
-    *   Calculate the word count for each subtheme based on an average speaking rate of 150-160 words per minute.
-    *   The total speech duration must be exactly 30 minutes. If the provided outline timing exceeds this, adjust the time for each section proportionally to fit within 30 minutes.
-
-6.  **Tone and Style:**
-    *   Maintain a tone that is understanding, loving, compassionate, firm, and confident.
-
-7.  **User-Specific Instructions:**
-    *   Incorporate any additional instructions provided by the user below. These are supplementary to the mandatory instructions above.
-    *   Additional Instructions: {{{additionalInstructions}}}
-
-Now, generate the speech draft, strictly following all mandatory instructions above, especially the language and regional requirements. The final output must be in the language of the PDF outline, using Brazilian Portuguese if the language is Portuguese.`,
+Agora, gere o rascunho do discurso, aderindo estritamente a todas as regras. O resultado final deve ser um discurso coeso e pronto para ser proferido.`,
   config: {
     safetySettings: [
       {

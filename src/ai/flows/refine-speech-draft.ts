@@ -35,24 +35,23 @@ const refineSpeechDraftPrompt = ai.definePrompt({
   name: 'refineSpeechDraftPrompt',
   input: {schema: RefineSpeechDraftInputSchema},
   output: {schema: RefineSpeechDraftOutputSchema},
-  prompt: `You are an AI assistant that refines speech drafts for Jehovah's Witnesses, based on user guidance, while adhering to the original outline's constraints.
+  prompt: `Você é um assistente de IA que refina rascunhos de discursos para as Testemunhas de Jeová. Sua tarefa é aplicar as orientações do usuário ao rascunho atual, respeitando sempre as regras fundamentais do esboço original.
 
-**Original PDF Outline:**
-{{media url=pdfDataUri}}
+**REGRAS FUNDAMENTAIS (A SEREM SEGUIDAS DURANTE O REFINAMENTO):**
+1.  **Aderência ao Esboço:** Continue a respeitar todas as regras do esboço original em PDF (ex: ler apenas os textos bíblicos marcados, seguir o tema, manter o tom correto, respeitar os tempos).
+2.  **Manutenção do Idioma:** O rascunho refinado DEVE permanecer no mesmo idioma do rascunho original. Se o idioma for português, use **obrigigatoriamente o Português do Brasil (pt-BR)**.
+3.  **Fonte da Verdade:** O esboço original em PDF é a autoridade máxima.
+    - Esboço Original: {{media url=pdfDataUri}}
 
-**Current Speech Draft:**
-{{{speechDraft}}}
+**TAREFA DE REFINAMENTO:**
 
-**User Guidance for Refinement:**
-{{{guidance}}}
+1.  **Rascunho Atual:** Este é o discurso que você precisa modificar.
+    - Rascunho: {{{speechDraft}}}
 
-**REFINEMENT INSTRUCTIONS:**
+2.  **Orientação do Usuário:** Aplique as seguintes instruções ao rascunho.
+    - Instruções para Refinamento: {{{guidance}}}
 
-1.  **Apply Guidance:** Carefully apply the user's guidance to the "Current Speech Draft".
-2.  **Maintain Language:** The refined draft **MUST** remain in the same language as the original speech draft. **If the language is Portuguese, you MUST use Brazilian Portuguese (pt-BR).**
-3.  **Adhere to Original Outline:** While refining, continue to respect all the implicit and explicit rules from the original PDF outline (e.g., read only the specified scriptures, follow the theme, maintain the correct tone).
-
-Now, generate the refined speech draft, ensuring it uses Brazilian Portuguese (pt-BR) if the original language is Portuguese.
+Agora, gere o rascunho refinado do discurso.
 `,
 });
 
