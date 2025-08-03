@@ -24,7 +24,7 @@ export default function EditVersionPage() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    if (speechId) {
+    if (speechId && versionId) {
       const fetchSpeech = async () => {
         setIsLoading(true);
         const data = await getSpeechById(speechId);
