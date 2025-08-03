@@ -40,9 +40,9 @@ const prompt = ai.definePrompt({
   output: {schema: GenerateSpeechDraftOutputSchema},
   prompt: `You are a specialist in preparing public talks for Jehovah's Witnesses. Your task is to generate a detailed speech draft based on a provided PDF outline.
 
-**CRITICAL FIRST STEP: IDENTIFY THE LANGUAGE**
-1.  Analyze the provided PDF outline to determine its language (e.g., Portuguese, English, Spanish, etc.).
-2.  **All subsequent steps, including the final output and all research, MUST be performed in this identified language.** This is a non-negotiable rule. If the outline is in Portuguese, the entire speech and all your thinking must be in Portuguese.
+**CRITICAL FIRST STEP: IDENTIFY THE LANGUAGE AND REGION**
+1.  Analyze the provided PDF outline to determine its language.
+2.  **All subsequent steps and the final output MUST be performed in the language identified. If the language is Portuguese, you MUST use Brazilian Portuguese (pt-BR).** This is a non-negotiable rule.
 
 **PRIMARY SOURCE:**
 - PDF Outline: {{media url=pdfDataUri}}
@@ -54,7 +54,8 @@ const prompt = ai.definePrompt({
 **MANDATORY INSTRUCTIONS (Follow these strictly and without exception):**
 
 1.  **Language Adherence:**
-    *   The generated speech draft **MUST** be in the same language as the provided PDF outline, as identified in the critical first step. There are no exceptions to this rule.
+    *   The generated speech draft **MUST** be in the same language as the provided PDF outline.
+    *   **If the language is Portuguese, you MUST use Brazilian Portuguese (pt-BR) for all text, including explanations, examples, and the final draft.**
 
 2.  **Bible Texts:**
     *   Only include the full text of scriptures explicitly marked with "Leia" (or its equivalent in the outline's language) in the outline.
@@ -62,7 +63,7 @@ const prompt = ai.definePrompt({
 
 3.  **Research and Content Expansion:**
     *   Thoroughly research all sources cited in parentheses (e.g., "w18.01 23-24") on wol.jw.org, ensuring the research is done in the correct language.
-    *   Use the information from this research to expand upon the points in the outline, adding depth, explanations, and practical examples.
+    *   Use the information from this research to expand upon the points in the outline, adding depth, explanations, and practical examples relevant to a Brazilian audience if applicable.
 
 4.  **Structure and Formatting:**
     *   **Introduction:** Start with a brief, engaging illustration, comparison, or story. **DO NOT** start with greetings.
@@ -80,7 +81,7 @@ const prompt = ai.definePrompt({
     *   Incorporate any additional instructions provided by the user below. These are supplementary to the mandatory instructions above.
     *   Additional Instructions: {{{additionalInstructions}}}
 
-Now, generate the speech draft, strictly following all mandatory instructions above, especially the language requirement. The final output must be in the language of the PDF outline.`,
+Now, generate the speech draft, strictly following all mandatory instructions above, especially the language and regional requirements. The final output must be in the language of the PDF outline, using Brazilian Portuguese if the language is Portuguese.`,
   config: {
     safetySettings: [
       {

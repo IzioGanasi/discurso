@@ -49,10 +49,10 @@ const refineSpeechDraftPrompt = ai.definePrompt({
 **REFINEMENT INSTRUCTIONS:**
 
 1.  **Apply Guidance:** Carefully apply the user's guidance to the "Current Speech Draft".
-2.  **Maintain Language:** The refined draft **MUST** remain in the same language as the original speech draft.
+2.  **Maintain Language:** The refined draft **MUST** remain in the same language as the original speech draft. **If the language is Portuguese, you MUST use Brazilian Portuguese (pt-BR).**
 3.  **Adhere to Original Outline:** While refining, continue to respect all the implicit and explicit rules from the original PDF outline (e.g., read only the specified scriptures, follow the theme, maintain the correct tone).
 
-Now, generate the refined speech draft.
+Now, generate the refined speech draft, ensuring it uses Brazilian Portuguese (pt-BR) if the original language is Portuguese.
 `,
 });
 
