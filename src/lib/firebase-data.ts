@@ -71,12 +71,16 @@ export const getSpeechById = async (id: string): Promise<Speech | null> => {
 };
 
 export const addSpeech = async ({ theme, initialDraft, pdfDataUri }: { theme: string; initialDraft: string; pdfDataUri: string }): Promise<string> => {
+    // Generate a new temporary document reference to get a unique ID
+    const tempSpeechRef = doc(collection(db, 'speeches'));
+    const newVersionId = tempSpeechRef.id;
+
     const newSpeechRef = await addDoc(collection(db, 'speeches'), {
         theme,
         createdAt: serverTimestamp(),
         versions: [
             {
-                id: String(Date.now()), // Simple unique ID for the version
+                id: newVersionId, // Use the unique ID for the version
                 versionNumber: 1,
                 draft: initialDraft,
                 createdAt: serverTimestamp(),
@@ -94,8 +98,11 @@ export const addSpeechVersion = async (speechId: string, { newDraft, pdfDataUri 
         const speech = speechSnapshot.data();
         const newVersionNumber = speech.versions.length > 0 ? Math.max(...speech.versions.map((v: SpeechVersion) => v.versionNumber)) + 1 : 1;
         
+        // Generate a new temporary document reference to get a unique ID
+        const newVersionRef = doc(collection(db, 'speeches'));
+
         const newVersion = {
-            id: String(Date.now()),
+            id: newVersionRef.id,
             versionNumber: newVersionNumber,
             draft: newDraft,
             createdAt: serverTimestamp(), // Use server timestamp for consistency
@@ -113,17 +120,20 @@ export const updateSpeechVersion = async (speechId: string, versionId: string, u
     const speechSnapshot = await getDoc(speechRef);
 
     if (speechSnapshot.exists()) {
-        const speech = speechSnapshot.data() as Speech;
-        const currentVersions = speech.versions.map(v => {
-            if (v.id === versionId) {
-                // To avoid Timestamps in the client-side object, we make sure createdAt is a string
-                const createdAtString = v.createdAt instanceof Timestamp ? formatISO(v.createdAt.toDate()) : v.createdAt;
-                return { ...v, ...updates, createdAt: createdAtString };
-            }
-            return v;
-        });
+        const speech = speechSnapshot.data();
+        const originalVersion = speech.versions.find((v: any) => v.id === versionId);
 
-        await updateDoc(speechRef, { versions: currentVersions });
+        if (originalVersion) {
+            const updatedVersion = {
+                ...originalVersion,
+                ...updates,
+            };
+
+            const batch = writeBatch(db);
+            batch.update(speechRef, { versions: arrayRemove(originalVersion) });
+            batch.update(speechRef, { versions: arrayUnion(updatedVersion) });
+            await batch.commit();
+        }
     }
 };
 
