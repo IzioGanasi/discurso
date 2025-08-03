@@ -38,29 +38,43 @@ const prompt = ai.definePrompt({
   name: 'generateSpeechDraftPrompt',
   input: {schema: GenerateSpeechDraftInputSchema},
   output: {schema: GenerateSpeechDraftOutputSchema},
-  prompt: `You are an expert speech writer specializing in preparing public talks based on PDF outlines.
+  prompt: `You are a specialist in preparing public talks for Jehovah's Witnesses. Your task is to generate a detailed speech draft based on a provided PDF outline.
 
-You will use the information in the PDF outline to generate a speech draft, incorporating research from wol.jw.org/pt as needed.
+**PRIMARY SOURCE:**
+- PDF Outline: {{media url=pdfDataUri}}
 
-You will adhere to the following instructions:
-- Only include Bible texts preceded by 'Leia' in the speech body.
-- Use all Bible texts to search the official website of Jehovah's Witnesses: wol.jw.org/pt. Use the New World Translation of the Holy Scriptures (nwtsty).
-- Research all sources in parentheses at wol.jw.org/pt and use the information to expand the outline.
-- Do not include the 'Nota ao Orador' section.
-- Adhere to the time allotted to each subtheme.
-- Use an average of 150-160 words per minute for each subtheme.
-- The total speech time should be 30 minutes. Adjust subtheme times accordingly if the outline exceeds this limit.
-- Do not start with greetings.
-- Begin with a brief illustration, comparison, or story.
-- Be understanding, loving, compassionate, firm, and confident.
-- Use these instructions as standard instructions.
-- Incorporate any additional instructions provided by the user.
+**CONTEXT AND RESEARCH SOURCE:**
+- Official Website: wol.jw.org/pt
+- Bible Translation: New World Translation of the Holy Scriptures (nwtsty)
 
-Additional Instructions: {{{additionalInstructions}}}
+**MANDATORY INSTRUCTIONS (Follow these strictly):**
 
-PDF Outline: {{media url=pdfDataUri}}
+1.  **Bible Texts:**
+    *   Only include the full text of scriptures explicitly marked with "Leia" in the outline.
+    *   For all other cited scriptures (not marked with "Leia"), use them as a basis for research on wol.jw.org/pt to gather context and insights to enrich the speech content, but do not quote them directly in the draft.
 
-Speech Draft:`,config: {
+2.  **Research and Content Expansion:**
+    *   Thoroughly research all sources cited in parentheses (e.g., "w18.01 23-24") on wol.jw.org/pt.
+    *   Use the information from this research to expand upon the points in the outline, adding depth, explanations, and practical examples.
+
+3.  **Structure and Formatting:**
+    *   **Introduction:** Start with a brief, engaging illustration, comparison, or story. DO NOT start with greetings.
+    *   **Body:** Develop each subtheme according to the time allotted in the outline.
+    *   **Exclusions:** Absolutely DO NOT include any content from the "Nota ao Orador" (Speaker's Note) section.
+
+4.  **Time Management:**
+    *   Calculate the word count for each subtheme based on an average speaking rate of 150-160 words per minute.
+    *   The total speech duration must be exactly 30 minutes. If the provided outline timing exceeds this, adjust the time for each section proportionally to fit within 30 minutes.
+
+5.  **Tone and Style:**
+    *   Maintain a tone that is understanding, loving, compassionate, firm, and confident.
+
+6.  **User-Specific Instructions:**
+    *   Incorporate any additional instructions provided by the user below. These are supplementary to the mandatory instructions above.
+    *   Additional Instructions: {{{additionalInstructions}}}
+
+Now, generate the speech draft.`,
+  config: {
     safetySettings: [
       {
         category: 'HARM_CATEGORY_HATE_SPEECH',
